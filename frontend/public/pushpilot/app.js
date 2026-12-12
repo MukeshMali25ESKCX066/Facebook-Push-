@@ -7,9 +7,12 @@ let timer = null;
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (d) => d ? new Date(d.replace(' ', 'T') + 'Z').toLocaleString() : '';
 const campaignStatus = (status) => ({
+  scheduled: { label: 'Scheduled', className: 'info' },
+  sending: { label: 'Sending', className: 'live' },
   completed: { label: 'completed', className: 'ok' },
   completed_with_errors: { label: 'completed with errors', className: 'bad' },
-  failed: { label: 'failed', className: 'bad' }
+  failed: { label: 'failed', className: 'bad' },
+  cancelled: { label: 'Cancelled', className: 'bad' }
 }[status] || { label: status, className: '' });
 
 async function api(path, method = 'GET', body) {
@@ -262,15 +265,16 @@ async function integration(el, site) {
 async function send(el, site) {
   const [st, tpls] = await Promise.all([api(`/sites/${site.id}/stats`), api('/templates')]);
   const seg = (f) => `<div class="campaign-segment-group"><b>${f[0].toUpperCase() + f.slice(1)}</b><div class="chk">${st.breakdown[f].map((r) => `<label><input type="checkbox" data-f="${f}" value="${esc(r.label)}"> ${esc(r.label)} (${r.n})</label>`).join('') || '<span class="muted">No subscribers yet</span>'}</div></div>`;
-  el.innerHTML = `<div class="campaign-builder">
+  el.innerHTML = `<div class="campaign-page-heading"><div><span class="campaign-eyebrow">PUSHDESK · CAMPAIGN STUDIO</span><h1>Create a notification</h1><p>Compose your message, choose an audience, and review how it looks before sending.</p></div><span class="campaign-site-chip">◎ ${esc(site.name)}</span></div>
+  <div class="campaign-builder">
     <header class="campaign-builder-topbar">
-      <div class="campaign-builder-brand">Campaign <span>Builder</span></div>
+      <div class="campaign-builder-brand">Campaign <span>Builder</span><small>Draft · saves when you choose Save draft</small></div>
       <nav class="campaign-builder-nav" aria-label="Campaign builder sections">
         <button class="active" type="button" data-scroll="campaign-compose">Compose</button>
         <button type="button" data-scroll="campaign-preview">Preview</button>
         <button type="button" data-settings>Settings</button>
       </nav>
-      <button class="btn orange" type="button" data-submit>Send Campaign <span aria-hidden="true">▶</span></button>
+      <button class="btn orange" type="button" data-submit>Review &amp; send <span aria-hidden="true">→</span></button>
     </header>
     <div class="campaign-builder-layout">
       <section class="campaign-panel" id="campaign-compose">
@@ -536,14 +540,68 @@ async function send(el, site) {
 }
 
 async function campaigns(el, site) {
+  const previousQuery = $('#campaign-search')?.value || '';
+  const previousStatus = $('#campaign-status-filter')?.value || '';
   const rows = await api(`/sites/${site.id}/campaigns`);
-  el.innerHTML = `<div class="page-heading"><div><h1>Campaigns</h1><p>Track delivery and engagement for your notifications.</p></div><a class="btn" href="#/site/${site.id}/send">＋ Create campaign</a></div>
-  <div class="card campaign-history"><div class="table-wrap"><table><thead><tr><th>Title</th><th>Status</th><th>Scheduled for</th><th>Audience</th><th>Delivered</th><th>Failed</th><th>Clicks</th><th>CTR</th><th>Created</th></tr></thead><tbody>
-  ${rows.map((c) => `<tr><td><b>${esc(c.title)}</b>${c.status === 'scheduled' ? `<br><button class="btn sm danger" type="button" data-cancel="${esc(c.id)}">Cancel</button>` : ''}</td><td><span class="pill ${campaignStatus(c.status).className}">${esc(campaignStatus(c.status).label)}</span></td>
-  <td>${c.scheduled_at ? esc(new Date(Number(c.scheduled_at)).toLocaleString()) : '-'}</td><td>${Number(c.total).toLocaleString()}</td><td>${Number(c.sent).toLocaleString()}</td><td>${Number(c.failed).toLocaleString()}</td><td>${Number(c.clicks).toLocaleString()}</td><td>${c.sent ? (c.clicks / c.sent * 100).toFixed(1) + '%' : '-'}</td><td>${esc(fmt(c.created_at))}</td></tr>`).join('') || '<tr><td colspan="9"><div class="empty-state"><span class="empty-icon">➤</span><b>No campaigns yet</b><p>Create your first campaign to get started.</p><a class="btn" style="margin-top:14px" href="#/site/${site.id}/send">Create campaign</a></div></td></tr>'}</tbody></table></div></div>`;
+  const activeCount = rows.filter(campaign => campaign.status === 'sending').length;
+  const scheduledCount = rows.filter(campaign => campaign.status === 'scheduled').length;
+  const delivered = rows.reduce((total, campaign) => total + Number(campaign.sent || 0), 0);
+  const clicks = rows.reduce((total, campaign) => total + Number(campaign.clicks || 0), 0);
+  const campaignCards = rows.map((campaign) => {
+    const status = campaignStatus(campaign.status);
+    const sent = Number(campaign.sent || 0);
+    const scheduledAt = campaign.scheduled_at ? new Date(Number(campaign.scheduled_at)).toLocaleString() : '';
+    const createdAt = fmt(campaign.created_at);
+    return `<article class="campaign-history-card" data-campaign-card data-title="${esc(String(campaign.title || '').toLowerCase())}" data-status="${esc(campaign.status)}">
+      <div class="campaign-history-card-head">
+        <div class="campaign-history-title"><span class="campaign-history-mark" aria-hidden="true">➤</span><div><h2>${esc(campaign.title || 'Untitled campaign')}</h2><p>${campaign.scheduled_at ? `Scheduled ${esc(scheduledAt)}` : `Created ${esc(createdAt || '—')}`}</p></div></div>
+        <span class="pill ${status.className}">${esc(status.label)}</span>
+      </div>
+      <div class="campaign-history-metrics" aria-label="Campaign performance">
+        <div><span>Audience</span><b>${Number(campaign.total || 0).toLocaleString()}</b></div>
+        <div><span>Delivered</span><b>${sent.toLocaleString()}</b></div>
+        <div><span>Failed</span><b>${Number(campaign.failed || 0).toLocaleString()}</b></div>
+        <div><span>Clicks</span><b>${Number(campaign.clicks || 0).toLocaleString()}</b></div>
+        <div><span>Click rate</span><b>${sent ? `${(Number(campaign.clicks || 0) / sent * 100).toFixed(1)}%` : '—'}</b></div>
+      </div>
+      <div class="campaign-history-card-foot"><span>${campaign.scheduled_at ? `Created ${esc(createdAt || '—')}` : 'Push notification campaign'}</span>${campaign.status === 'scheduled' ? `<button class="btn sm danger" type="button" data-cancel="${esc(campaign.id)}">Cancel schedule</button>` : ''}</div>
+    </article>`;
+  }).join('');
+  el.innerHTML = `<div class="page-heading campaign-list-heading"><div><span class="campaign-eyebrow">PUSHDESK · DELIVERY</span><h1>Campaigns</h1><p>Monitor scheduled notifications, delivery, and clicks for ${esc(site.name)}.</p></div><a class="btn" href="#/site/${site.id}/send">＋ Create campaign</a></div>
+  <section class="campaign-list-summary" aria-label="Campaign summary">
+    <article><span>Total campaigns</span><b>${rows.length.toLocaleString()}</b><small>Across this website</small></article>
+    <article><span>Sending now</span><b>${activeCount.toLocaleString()}</b><small>Currently processing</small></article>
+    <article><span>Scheduled</span><b>${scheduledCount.toLocaleString()}</b><small>Waiting to send</small></article>
+    <article><span>Total delivered</span><b>${delivered.toLocaleString()}</b><small>${clicks.toLocaleString()} clicks recorded</small></article>
+  </section>
+  <section class="campaign-list-section">
+    <div class="campaign-list-toolbar"><div><h2>Campaign history</h2><p>Delivery performance for each notification.</p></div><div class="campaign-list-filters">
+      <label class="campaign-search"><span aria-hidden="true">⌕</span><input id="campaign-search" type="search" placeholder="Search campaigns" aria-label="Search campaigns"></label>
+      <label class="campaign-status-filter"><span class="sr-only">Filter by status</span><select id="campaign-status-filter" aria-label="Filter campaigns by status"><option value="">All statuses</option>${[...new Set(rows.map(campaign => campaign.status))].sort().map(status => `<option value="${esc(status)}">${esc(campaignStatus(status).label)}</option>`).join('')}</select></label>
+    </div></div>
+    <div class="campaign-history-list">${campaignCards || `<div class="campaign-empty-state"><span class="campaign-empty-icon" aria-hidden="true">➤</span><h3>No campaigns yet</h3><p>Create your first push notification campaign and track its delivery here.</p><a class="btn" href="#/site/${site.id}/send">Create campaign</a></div>`}
+      <div class="campaign-empty-state campaign-filter-empty" id="campaign-filter-empty" hidden><h3>No matching campaigns</h3><p>Try a different title or status filter.</p></div>
+    </div>
+  </section>`;
+  const applyFilters = () => {
+    const query = $('#campaign-search').value.trim().toLowerCase();
+    const status = $('#campaign-status-filter').value;
+    let visibleCount = 0;
+    el.querySelectorAll('[data-campaign-card]').forEach((card) => {
+      const visible = card.dataset.title.includes(query) && (!status || card.dataset.status === status);
+      card.hidden = !visible;
+      if (visible) visibleCount += 1;
+    });
+    $('#campaign-filter-empty').hidden = !rows.length || visibleCount > 0;
+  };
+  $('#campaign-search').addEventListener('input', applyFilters);
+  $('#campaign-status-filter').addEventListener('change', applyFilters);
+  $('#campaign-search').value = previousQuery;
+  $('#campaign-status-filter').value = previousStatus;
+  applyFilters();
   el.querySelectorAll('[data-cancel]').forEach((button) => {
     button.onclick = async () => {
-      if (!confirm('Cancel this scheduled campaign?')) return;
+      if (!confirm('Cancel this scheduled campaign? It will not be sent.')) return;
       try { await api(`/sites/${site.id}/campaigns/${button.dataset.cancel}/cancel`, 'POST'); await campaigns(el, site); }
       catch (error) { alert(`Could not cancel campaign: ${error.message}`); }
     };
