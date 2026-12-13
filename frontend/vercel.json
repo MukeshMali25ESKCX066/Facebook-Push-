@@ -45,6 +45,10 @@
       "destination": "/legacy.html"
     },
     {
+      "source": "/legacy/",
+      "destination": "/legacy.html"
+    },
+    {
       "source": "/event-campaigns",
       "destination": "/event-campaigns.html"
     },

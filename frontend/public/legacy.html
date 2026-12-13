@@ -20,10 +20,15 @@
 				faq: "/#faq",
 				contact: "/#start"
 			};
-			const redirectLegacyHome = () => {
+			const legacyDashboardRoutes = new Set(["dashboard", "pages", "composer", "manage-posts"]);
+			const redirectLegacyRoute = () => {
 				const route = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
-				if (!Object.prototype.hasOwnProperty.call(legacyHomeRoutes, route)) return false;
-				window.location.replace(legacyHomeRoutes[route]);
+				if (Object.prototype.hasOwnProperty.call(legacyHomeRoutes, route)) {
+					window.location.replace(legacyHomeRoutes[route]);
+					return true;
+				}
+				if (legacyDashboardRoutes.has(route)) return false;
+				window.location.replace("/");
 				return true;
 			};
 			const legacyRoute = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
@@ -31,8 +36,8 @@
 				window.location.replace("/login");
 			} else if (legacyRoute === "signup" || legacyRoute === "register") {
 				window.location.replace("/signup");
-			} else if (!redirectLegacyHome()) {
-				window.addEventListener("hashchange", redirectLegacyHome);
+			} else if (!redirectLegacyRoute()) {
+				window.addEventListener("hashchange", redirectLegacyRoute);
 				const legacyApp = document.createElement("script");
 				legacyApp.type = "module";
 				legacyApp.crossOrigin = "anonymous";

@@ -18,12 +18,20 @@ function LegacyRedirect({ hash = "" }) {
   return null;
 }
 
+function HomeRedirect() {
+  useEffect(() => {
+    window.location.replace("/pagecrew-suite-home/index.html");
+  }, []);
+
+  return null;
+}
+
 export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Navigate to="/pagecrew-suite-home/index.html" replace />} />
+          <Route path="/" element={<HomeRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/suuperadmin" element={<SuperAdmin />} />
