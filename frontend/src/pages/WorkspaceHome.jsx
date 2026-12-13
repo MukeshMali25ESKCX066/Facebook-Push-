@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useOutletContext } from "react-router-dom";
+import { useAuth } from "../auth-context";
 import {
   ArrowUpRight,
   BarChart3,
@@ -44,7 +45,8 @@ const tools = [
 ];
 
 export default function WorkspaceHome() {
-  const { user, session, refresh } = useOutletContext();
+  const { user, session } = useOutletContext();
+  const { refresh } = useAuth();
   const accounts = Array.isArray(session?.accounts) ? session.accounts : [];
 
   useEffect(() => {
