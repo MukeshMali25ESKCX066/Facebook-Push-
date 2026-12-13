@@ -42,7 +42,7 @@ class PageCrewHandler(SimpleHTTPRequestHandler):
             "/ai-content": "/ai-content.html"
         }
         if route.path == "/":
-            target = "/legacy.html"
+            target = "/pagecrew-suite-home/index.html"
             if "If-Modified-Since" in self.headers:
                 del self.headers["If-Modified-Since"]
         else:

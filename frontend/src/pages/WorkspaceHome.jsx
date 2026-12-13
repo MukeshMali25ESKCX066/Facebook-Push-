@@ -15,7 +15,7 @@ const tools = [
     title: "Publishing Workspace",
     description: "Manage connected Facebook accounts and create or review posts.",
     icon: Layers3,
-    href: "/legacy"
+    href: "/legacy#dashboard"
   },
   {
     title: "Automatic Auto Publishing",
@@ -79,7 +79,7 @@ export default function WorkspaceHome() {
           <strong>Approved</strong>
           <span className="pc-stat-view">{user?.email}</span>
         </div>
-        <a className="pc-stat-card pc-stat-summary" href="/legacy">
+        <a className="pc-stat-card pc-stat-summary" href="/legacy#dashboard">
           <div className="pc-stat-top">
             <span>Publishing workspace</span>
             <ArrowUpRight size={22} />

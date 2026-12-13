@@ -1,0 +1,896 @@
+:root {
+  color-scheme: dark;
+  --suite-bg: #10100f;
+  --suite-surface: #171715;
+  --suite-surface-raised: #1e1c18;
+  --suite-text: #f7f5ef;
+  --suite-muted: #aaa69d;
+  --suite-gold: #c5a66b;
+  --suite-gold-light: #e3cd9d;
+  --suite-border: rgba(255, 255, 255, .1);
+  --bg: var(--suite-bg);
+  --card: var(--suite-surface);
+  --text: var(--suite-text);
+  --muted: var(--suite-muted);
+  --primary: var(--suite-gold);
+  --primary-dark: #a9864c;
+  --line: var(--suite-border);
+  --soft: var(--suite-surface-raised);
+  --shadow: 0 8px 24px rgba(0, 0, 0, .2);
+}
+
+html,
+body {
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+  color-scheme: dark;
+}
+
+body a {
+  color: var(--suite-gold-light);
+}
+
+body :is(h1, h2, h3, h4, h5, h6, strong, label, th) {
+  color: var(--suite-text);
+}
+
+body :is(p, small, .muted, .description, .subtitle, .eyebrow) {
+  color: var(--suite-muted);
+}
+
+body :is(input, select, textarea) {
+  border-color: var(--suite-border);
+  background-color: var(--suite-surface-raised);
+  color: var(--suite-text);
+}
+
+body :is(input, select, textarea)::placeholder {
+  color: var(--suite-muted);
+}
+
+body :is(input, select, textarea):focus {
+  border-color: var(--suite-gold);
+  outline-color: var(--suite-gold);
+  box-shadow: 0 0 0 3px rgba(197, 166, 107, .18);
+}
+
+body :is(table, th, td) {
+  border-color: var(--suite-border);
+}
+
+body ::selection {
+  background: rgba(197, 166, 107, .38);
+  color: var(--suite-text);
+}
+
+.auth-page {
+  background:
+    radial-gradient(ellipse at 75% 15%, rgba(197, 166, 107, .13), transparent 42%),
+    var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.auth-glow {
+  background: var(--suite-gold) !important;
+}
+
+.auth-card {
+  border-color: var(--suite-border) !important;
+  background: linear-gradient(145deg, var(--suite-surface-raised), var(--suite-surface)) !important;
+  color: var(--suite-text) !important;
+}
+
+.auth-logo,
+.auth-heading h1,
+.auth-input input,
+.auth-form label {
+  color: var(--suite-text) !important;
+}
+
+.auth-logo svg,
+.auth-heading span,
+.auth-note a,
+.auth-switch a {
+  color: var(--suite-gold-light) !important;
+}
+
+.auth-heading p,
+.auth-note {
+  color: var(--suite-muted) !important;
+}
+
+.auth-input,
+.auth-select {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.auth-input input {
+  background: transparent !important;
+}
+
+.auth-submit,
+.auth-submit:hover {
+  border: 1px solid var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.auth-terms,
+.auth-terms a {
+  color: var(--suite-muted);
+}
+
+.auth-terms input {
+  accent-color: var(--suite-gold);
+}
+
+.legacy-auth-page {
+  background:
+    radial-gradient(ellipse at 10% 12%, rgba(197, 166, 107, .18), transparent 34%),
+    radial-gradient(ellipse at 96% 88%, rgba(197, 166, 107, .1), transparent 28%),
+    var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.legacy-auth-shell {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+}
+
+.legacy-auth-brand {
+  background:
+    radial-gradient(ellipse at 100% 100%, rgba(197, 166, 107, .2), transparent 45%),
+    linear-gradient(145deg, #171715, #10100f) !important;
+  color: var(--suite-text) !important;
+}
+
+.legacy-auth-brand-copy h2 span {
+  color: var(--suite-gold-light) !important;
+}
+
+.legacy-auth-brand-copy p,
+.legacy-auth-copyright {
+  color: var(--suite-muted) !important;
+}
+
+.legacy-auth-panel {
+  background: var(--suite-surface) !important;
+}
+
+.legacy-auth-heading h1 {
+  color: var(--suite-text) !important;
+}
+
+.legacy-auth-heading p,
+.legacy-auth-field label,
+.legacy-auth-password-hint,
+.legacy-auth-terms,
+.legacy-auth-switch,
+.legacy-auth-admin,
+.legacy-auth-helper {
+  color: var(--suite-muted) !important;
+}
+
+.legacy-auth-field input,
+.legacy-auth-field select {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.legacy-auth-field input::placeholder {
+  color: var(--suite-muted) !important;
+}
+
+.legacy-auth-terms input {
+  accent-color: var(--suite-gold);
+}
+
+.legacy-auth-terms a,
+.legacy-auth-switch a,
+.legacy-auth-admin a {
+  color: var(--suite-gold-light) !important;
+}
+
+.legacy-auth-submit,
+.legacy-auth-submit:hover:not(:disabled) {
+  border: 1px solid var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+  box-shadow: none !important;
+}
+
+.legacy-auth-submit:focus-visible {
+  outline-color: var(--suite-gold-light) !important;
+}
+
+.legacy-auth-error {
+  color: #ff9a91 !important;
+}
+
+.admin-card,
+.admin-topbar,
+.admin-list-heading,
+.admin-user {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+  color: var(--suite-text) !important;
+}
+
+.admin-user-details strong {
+  color: var(--suite-text) !important;
+}
+
+.admin-user-details span,
+.admin-user-details small,
+.admin-empty {
+  color: var(--suite-muted) !important;
+}
+
+.admin-logout,
+.admin-refresh,
+.admin-approve {
+  border-color: var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.app {
+  --primary: var(--suite-gold);
+  --primary-dark: #a9864c;
+  --bg: var(--suite-bg);
+  --card: var(--suite-surface);
+  --text: var(--suite-text);
+  --muted: var(--suite-muted);
+  --border: var(--suite-border);
+  --sidebar: var(--suite-bg);
+  --ink: var(--suite-text);
+  --line: var(--suite-border);
+  --paper: var(--suite-surface);
+  --blue: var(--suite-gold);
+  --blue-deep: #a9864c;
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.app .sidebar {
+  border-right: 1px solid var(--suite-border);
+  background: var(--suite-bg) !important;
+}
+
+.app .main,
+.app .content {
+  background: var(--suite-bg) !important;
+}
+
+.app .topbar {
+  border-color: var(--suite-border) !important;
+  background: rgba(23, 23, 21, .96) !important;
+}
+
+.app .topbar h1,
+.app .welcome h2,
+.app .card-head h3,
+.app .insights-header h2,
+.app .card h2,
+.app .card h3 {
+  color: var(--suite-text) !important;
+}
+
+.app .topbar p,
+.app .welcome p,
+.app .card p,
+.app .stat small {
+  color: var(--suite-muted) !important;
+}
+
+.app .card,
+.app .insights-card,
+.app .table-wrap,
+.app .modal-content {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+  color: var(--suite-text) !important;
+}
+
+.app .nav button:hover,
+.app .nav .nav-link:hover,
+.app .nav button.active,
+.app .nav .nav-link.active {
+  border-color: rgba(197, 166, 107, .55) !important;
+  background: rgba(197, 166, 107, .15) !important;
+  color: var(--suite-gold-light) !important;
+  box-shadow: none !important;
+}
+
+.app .nav button span,
+.app .nav .nav-link span,
+.app .welcome .eyebrow,
+.app .eyebrow {
+  color: var(--suite-gold-light) !important;
+}
+
+.app .connect,
+.app .primary,
+.app button.primary,
+.app .submit-button {
+  border-color: var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+  box-shadow: none !important;
+}
+
+.app .connect:hover,
+.app .primary:hover:not(:disabled),
+.app button.primary:hover:not(:disabled),
+.app .submit-button:hover:not(:disabled) {
+  background: var(--suite-gold-light) !important;
+  color: var(--suite-bg) !important;
+}
+
+.app .stat {
+  border-color: var(--suite-border) !important;
+  background: linear-gradient(145deg, var(--suite-surface-raised), var(--suite-surface)) !important;
+  color: var(--suite-text) !important;
+}
+
+.app .stat strong {
+  color: var(--suite-text) !important;
+}
+
+.app .search,
+.app .manage-search,
+.app .field input,
+.app .field select,
+.app textarea {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface-raised) !important;
+  color: var(--suite-text) !important;
+}
+
+body.advanced-hybrid-page,
+body.ai-content-page,
+body.analytics-page,
+body.event-campaign-page,
+body.scheduler-page {
+  --ah-ink: var(--suite-text);
+  --ah-muted: var(--suite-muted);
+  --ah-border: var(--suite-border);
+  --ah-border-strong: rgba(255, 255, 255, .18);
+  --ah-blue: var(--suite-gold);
+  --ah-blue-dark: #a9864c;
+  --ah-purple: var(--suite-gold-light);
+  --ah-surface: var(--suite-surface);
+  --ah-canvas: var(--suite-bg);
+  --ah-soft: var(--suite-surface-raised);
+  --ai-blue: var(--suite-gold);
+  --ai-navy: var(--suite-text);
+  --ai-muted: var(--suite-muted);
+  --ai-border: var(--suite-border);
+  --ai-surface: var(--suite-surface);
+  --analytics-blue: var(--suite-gold);
+  --analytics-navy: var(--suite-text);
+  --analytics-muted: var(--suite-muted);
+  --analytics-border: var(--suite-border);
+  --event-blue: var(--suite-gold);
+  --event-navy: var(--suite-text);
+  --event-muted: var(--suite-muted);
+  --event-border: var(--suite-border);
+  --event-surface: var(--suite-surface);
+  --scheduler-blue: var(--suite-gold);
+  --scheduler-navy: var(--suite-text);
+  --scheduler-muted: var(--suite-muted);
+  --scheduler-border: var(--suite-border);
+  --scheduler-surface: var(--suite-surface);
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+body.advanced-hybrid-page .main,
+body.ai-content-page .main,
+body.analytics-page .main,
+body.event-campaign-page .main,
+body.scheduler-page .main {
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.ah-module-sidebar,
+.ah-hero,
+.ah-loading,
+.ah-empty,
+.ah-stat,
+.ah-panel,
+.ah-campaign-row,
+.ai-loading,
+.ai-empty,
+.ai-hero,
+.ai-step,
+.ai-panel,
+.ai-summary,
+.ai-post-card,
+.analytics-loading,
+.analytics-empty,
+.analytics-hero,
+.analytics-filters,
+.analytics-kpi,
+.analytics-panel,
+.analytics-recommendation,
+.analytics-post,
+.event-loading,
+.event-empty,
+.event-hero,
+.event-step,
+.event-campaign-card,
+.event-panel,
+.event-summary,
+.scheduler-loading,
+.scheduler-empty,
+.scheduler-hero,
+.scheduler-step,
+.scheduler-panel,
+.scheduler-summary,
+.scheduler-post-card {
+  border-color: var(--suite-border) !important;
+  background: linear-gradient(145deg, var(--suite-surface-raised), var(--suite-surface)) !important;
+  color: var(--suite-text) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .2) !important;
+}
+
+.ah-hero h2,
+.ah-panel h3,
+.ah-stat-value,
+.ah-campaign-row strong,
+.ai-hero h2,
+.ai-panel h3,
+.ai-summary h3,
+.ai-page-name strong,
+.analytics-hero h2,
+.analytics-kpi-value,
+.analytics-section-heading h3,
+.analytics-post h4,
+.analytics-recommendation h4,
+.event-hero h2,
+.event-section-heading h3,
+.event-card-top h4,
+.event-panel-header h3,
+.scheduler-hero h2,
+.scheduler-panel-heading h3,
+.scheduler-summary h3 {
+  color: var(--suite-text) !important;
+}
+
+.ah-eyebrow,
+.ah-kicker,
+.ai-eyebrow,
+.analytics-eyebrow,
+.event-eyebrow,
+.scheduler-eyebrow,
+.ai-campaign-link,
+.analytics-top-link,
+.analytics-link,
+.scheduler-top-link {
+  color: var(--suite-gold-light) !important;
+}
+
+.ah-module-link,
+.ai-step,
+.event-step,
+.scheduler-step,
+.analytics-table th,
+.analytics-table td {
+  color: var(--suite-muted) !important;
+}
+
+.ah-module-link:hover,
+.ah-module-link.active,
+.ai-step.active,
+.event-step.active,
+.scheduler-step.active,
+.analytics-tabs button[aria-selected="true"],
+.scheduler-view-controls button[aria-pressed="true"] {
+  border-color: rgba(197, 166, 107, .55) !important;
+  background: rgba(197, 166, 107, .16) !important;
+  color: var(--suite-gold-light) !important;
+  box-shadow: none !important;
+}
+
+.ah-module-link.active span,
+.ah-module-link:hover span {
+  color: var(--suite-gold-light) !important;
+}
+
+.ah-notice,
+.ai-alert.success,
+.analytics-message.success,
+.event-preview-status.success,
+.scheduler-alert.success {
+  border-color: rgba(100, 190, 130, .4) !important;
+  background: rgba(42, 105, 65, .22) !important;
+  color: #a6ddb6 !important;
+}
+
+.ah-error,
+.ai-alert.error,
+.analytics-message.error,
+.event-preview-status.error,
+.scheduler-alert.error {
+  border-color: rgba(239, 110, 100, .4) !important;
+  background: rgba(115, 40, 38, .25) !important;
+  color: #ffaaa2 !important;
+}
+
+.ai-alert:not(.error):not(.success),
+.analytics-message:not(.error):not(.success),
+.event-badge.paused,
+.scheduler-alert:not(.error):not(.success) {
+  border-color: rgba(197, 166, 107, .4) !important;
+  background: rgba(197, 166, 107, .14) !important;
+  color: var(--suite-gold-light) !important;
+}
+
+.ah-button:not(.ah-button-secondary),
+.ai-button:not(.secondary):not(.approved),
+.analytics-button:not(.secondary):not(.success):not(.danger),
+.event-button:not(.event-button-secondary):not(.event-button-danger),
+.scheduler-button:not(.secondary):not(.danger) {
+  border: 1px solid var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.ah-button-secondary,
+.ai-button.secondary,
+.analytics-button.secondary,
+.event-button-secondary,
+.scheduler-button.secondary,
+.analytics-filters,
+.analytics-select,
+.analytics-date {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface-raised) !important;
+  color: var(--suite-gold-light) !important;
+}
+
+.ah-field input,
+.ah-field select,
+.ah-field textarea,
+.ai-field input,
+.ai-field select,
+.ai-field textarea,
+.ai-post-fields input,
+.ai-post-fields textarea,
+.analytics-select,
+.analytics-date,
+.event-field input,
+.event-field select,
+.event-field textarea,
+.event-page-search,
+.scheduler-field input,
+.scheduler-field select,
+.scheduler-post-edit input,
+.scheduler-post-edit textarea {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.ah-field,
+.ai-field,
+.ai-post-fields label,
+.event-field,
+.scheduler-field,
+.analytics-table th,
+.analytics-table td {
+  color: var(--suite-muted) !important;
+}
+
+.analytics-table th,
+.analytics-mini-metric,
+.analytics-bar,
+.scheduler-weekday,
+.scheduler-day-cell.outside {
+  background: var(--suite-surface-raised) !important;
+}
+
+.scheduler-day-cell,
+.scheduler-calendar-toolbar,
+.scheduler-calendar-title {
+  color: var(--suite-text) !important;
+}
+
+.analytics-bar span,
+.ai-step.active span,
+.event-step.active .event-step-number,
+.scheduler-step.active span {
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.auth-dialog,
+.logout-dialog,
+.card,
+.panel,
+.sidebar-bottom,
+.topbar,
+.pc-stat-card,
+.pc-action-card,
+.pc-summary-panel,
+.pc-placeholder {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+  color: var(--suite-text) !important;
+}
+
+.pc-dashboard {
+  --pc-gold: var(--suite-gold);
+  --pc-dark-gold: #a9864c;
+  --pc-black: var(--suite-text);
+  --pc-cream: var(--suite-bg);
+  --pc-border: var(--suite-border);
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.pc-sidebar {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-bg) !important;
+}
+
+.pc-topbar {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+}
+
+.pc-home-heading h1,
+.pc-stat-card,
+.pc-action-card {
+  color: var(--suite-text) !important;
+}
+
+.privacy-policy,
+.data-deletion,
+.choices,
+.choice {
+  border-color: var(--suite-border);
+  background: var(--suite-surface);
+  color: var(--suite-text);
+}
+
+.choice:hover,
+.choice:focus-visible {
+  border-color: var(--suite-gold);
+  background: var(--suite-surface-raised);
+}
+
+.choice-mark {
+  border: 1px solid var(--suite-border);
+  background: var(--suite-surface-raised) !important;
+}
+
+.choice-copy span {
+  color: var(--suite-muted) !important;
+}
+
+.brand,
+.eyebrow,
+.choice-mark,
+.arrow {
+  color: var(--suite-gold-light);
+}
+
+#handoff-status {
+  color: var(--suite-gold-light) !important;
+}
+
+.reference-home {
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.reference-header {
+  border-color: var(--suite-border) !important;
+  background: rgba(16, 16, 15, .95) !important;
+}
+
+.reference-logo,
+.reference-header nav a,
+.reference-header-actions a {
+  color: var(--suite-text) !important;
+}
+
+.reference-hero,
+.reference-feature-strip,
+.reference-section,
+.reference-account {
+  background: var(--suite-bg) !important;
+  color: var(--suite-text) !important;
+}
+
+.reference-section.reference-how,
+.reference-section.reference-pricing,
+.reference-section.reference-testimonials,
+.reference-section.reference-dark,
+.reference-cta {
+  background: var(--suite-surface) !important;
+  color: var(--suite-text) !important;
+}
+
+.reference-feature,
+.reference-mock,
+.reference-step,
+.reference-plan,
+.reference-testimonial,
+.reference-faq-item,
+.reference-auth-panel {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface-raised) !important;
+  color: var(--suite-text) !important;
+}
+
+.reference-home :is(h1, h2, h3, h4, strong),
+.reference-section .reference-heading,
+.reference-plan .reference-price {
+  color: var(--suite-text) !important;
+}
+
+.reference-hero-copy h1 span {
+  background: linear-gradient(90deg, var(--suite-gold), var(--suite-gold-light)) !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.reference-home :is(p, .reference-tag, .reference-kicker, .reference-text-link),
+.reference-plan-note {
+  color: var(--suite-muted) !important;
+}
+
+.reference-btn.reference-blue,
+.reference-btn.reference-submit {
+  border-color: var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.reference-btn.reference-ghost {
+  border-color: var(--suite-border) !important;
+  background: transparent !important;
+  color: var(--suite-gold-light) !important;
+}
+
+.reference-btn.reference-blue:hover,
+.reference-btn.reference-submit:hover {
+  background: var(--suite-gold-light) !important;
+}
+
+.reference-feature .reference-icon,
+.reference-mock .reference-mock-brand,
+.reference-step .reference-step-number,
+.reference-plan .reference-badge {
+  color: var(--suite-gold-light) !important;
+}
+
+.reference-feature .reference-icon,
+.reference-step .reference-step-number,
+.reference-plan .reference-badge {
+  border: 1px solid var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+}
+
+.sidebar,
+.sidebar-bottom,
+.app-main,
+.shell,
+.main {
+  background-color: var(--suite-bg);
+  color: var(--suite-text);
+}
+
+.sidebar .nav-link,
+.side-nav .nav-link {
+  color: var(--suite-muted);
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active,
+.side-nav .nav-link:hover,
+.side-nav .nav-link.active {
+  background: rgba(197, 166, 107, .15) !important;
+  color: var(--suite-gold-light) !important;
+}
+
+.sidebar,
+.topbar,
+.card,
+.panel,
+.stat,
+.modal,
+.modal-content {
+  border-color: var(--suite-border);
+}
+
+.topbar :is(h1, h2, h3, h4),
+.card :is(h1, h2, h3, h4),
+.panel :is(h1, h2, h3, h4) {
+  color: var(--suite-text) !important;
+}
+
+.topbar,
+.dashboard-toggle,
+.site-picker-wrap,
+.icon-button {
+  border-color: var(--suite-border) !important;
+  background: var(--suite-surface) !important;
+  color: var(--suite-text) !important;
+}
+
+.dashboard-toggle {
+  box-shadow: none !important;
+}
+
+.card .btn,
+.panel .btn {
+  color: var(--suite-bg) !important;
+}
+
+.dashboard-toggle-label,
+.account-info,
+.breadcrumb b {
+  color: var(--suite-text) !important;
+}
+
+.dashboard-toggle-control,
+.dashboard-toggle-control[aria-checked="true"] {
+  background: var(--suite-gold) !important;
+}
+
+.dashboard-toggle-thumb {
+  background: var(--suite-bg) !important;
+}
+
+.site-picker-wrap select {
+  color: var(--suite-text) !important;
+}
+
+.nav-link:hover,
+.nav-link.active,
+.side-nav .active {
+  background: rgba(197, 166, 107, .15) !important;
+  color: var(--suite-gold-light) !important;
+}
+
+.btn-primary,
+.button-primary,
+a.btn-primary {
+  color: var(--suite-bg) !important;
+}
+
+.btn-primary,
+.button-primary,
+button.primary,
+button[type="submit"],
+input[type="submit"] {
+  border-color: var(--suite-gold) !important;
+  background: var(--suite-gold) !important;
+  color: var(--suite-bg) !important;
+}
+
+.btn-primary:hover,
+.button-primary:hover,
+button.primary:hover,
+button[type="submit"]:hover,
+input[type="submit"]:hover {
+  background: var(--suite-gold-light) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}

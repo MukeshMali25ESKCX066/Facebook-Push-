@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "/legacy.html" },
+    { "source": "/", "destination": "/pagecrew-suite-home/index.html" },
     { "source": "/dashboard-choice", "destination": "/dashboard-choice.html" },
     { "source": "/dashboard-choice/", "destination": "/dashboard-choice.html" },
     { "source": "/push-notification", "destination": "/push-notification.html" },

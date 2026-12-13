@@ -2,7 +2,7 @@
   "rewrites": [
     {
       "source": "/",
-      "destination": "/legacy.html"
+      "destination": "/pagecrew-suite-home/index.html"
     },
     {
       "source": "/p/:slug",

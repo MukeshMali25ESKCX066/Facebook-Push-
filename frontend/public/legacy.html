@@ -11,12 +11,28 @@
 		<title>PageCrew</title>
 		<script src="/logout-redirect.js"></script>
 		<script>
-			const legacyAuthRoute = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
-			if (legacyAuthRoute === "login" || legacyAuthRoute === "signin") {
+			const legacyHomeRoutes = {
+				"": "/",
+				home: "/",
+				features: "/#features",
+				plans: "/#pricing",
+				how: "/#how",
+				faq: "/#faq",
+				contact: "/#start"
+			};
+			const redirectLegacyHome = () => {
+				const route = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
+				if (!Object.prototype.hasOwnProperty.call(legacyHomeRoutes, route)) return false;
+				window.location.replace(legacyHomeRoutes[route]);
+				return true;
+			};
+			const legacyRoute = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
+			if (legacyRoute === "login" || legacyRoute === "signin") {
 				window.location.replace("/login");
-			} else if (legacyAuthRoute === "signup" || legacyAuthRoute === "register") {
+			} else if (legacyRoute === "signup" || legacyRoute === "register") {
 				window.location.replace("/signup");
-			} else {
+			} else if (!redirectLegacyHome()) {
+				window.addEventListener("hashchange", redirectLegacyHome);
 				const legacyApp = document.createElement("script");
 				legacyApp.type = "module";
 				legacyApp.crossOrigin = "anonymous";
@@ -29,7 +45,8 @@
 		<link rel="stylesheet" href="/dashboard-switch.css">
 		<link rel="stylesheet" href="/pagecrew-dashboard-theme.css">
 		<link rel="stylesheet" href="/pagecrew-dashboard-controls.css">
-	</head>
+	  <link rel="stylesheet" href="/pagecrew-suite-theme.css">
+</head>
 	<body>
 		<div id="root"></div>
 
