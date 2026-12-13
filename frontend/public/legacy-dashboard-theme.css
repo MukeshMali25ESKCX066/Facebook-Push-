@@ -5,6 +5,25 @@
   line-height: 1.5;
 }
 
+html[data-legacy-dashboard-loading="true"] #root {
+  visibility: hidden;
+}
+
+.legacy-dashboard-loading {
+  display: none;
+}
+
+html[data-legacy-dashboard-loading="true"] .legacy-dashboard-loading {
+  position: fixed;
+  z-index: 10000;
+  display: grid;
+  inset: 0;
+  place-items: center;
+  background: #10100f;
+  color: #f7f5ef;
+  font: 600 14px/1.5 "DM Sans", "Segoe UI", sans-serif;
+}
+
 .app .sidebar {
   background: var(--suite-bg) !important;
   color: var(--suite-text);
