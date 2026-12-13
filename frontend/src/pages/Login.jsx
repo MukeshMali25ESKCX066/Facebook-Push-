@@ -19,7 +19,7 @@ export default function Login() {
     try {
       const result = await login(email.trim().toLowerCase(), password);
       acceptAuth(result);
-      window.location.assign("/dashboard");
+      window.location.assign("/legacy#dashboard");
     } catch (requestError) {
       setError(requestError.message);
     } finally {
