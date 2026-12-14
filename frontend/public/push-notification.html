@@ -72,7 +72,7 @@
       if (event.data.type === "pushpilot:logout") {
         await terminatePageCrewSession();
       } else if (event.data.dashboard === "pagecrew") {
-        window.location.replace("/legacy#dashboard");
+        window.location.replace("/legacy.html#dashboard");
       }
     });
     (async () => {

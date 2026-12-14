@@ -16,7 +16,7 @@
       label: "Automatic Auto Publishing",
       icon: "⚡",
       categories: [
-        { key: "advanced-hybrid", icon: "◉", label: "Design Dashboard", href: "/advanced-hybrid" }
+        { key: "advanced-hybrid", icon: "◉", label: "Design Dashboard", href: "/advanced-hybrid.html" }
       ]
     }
   ];

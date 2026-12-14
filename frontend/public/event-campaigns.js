@@ -439,7 +439,7 @@
       if (requestedCampaign) renderForm(requestedCampaign);
       else renderLanding();
     } catch (error) {
-      root.innerHTML = `<section class="event-hero"><div class="event-hero-copy"><p class="event-eyebrow">PageCrew workspace</p><h2>Sign in to manage event campaigns</h2><p>${escapeHtml(error.message)}</p></div><a class="event-button" href="/">Open PageCrew</a></section>`;
+      root.innerHTML = `<section class="event-hero"><div class="event-hero-copy"><p class="event-eyebrow">PageCrew workspace</p><h2>Sign in to manage event campaigns</h2><p>${escapeHtml(error.message)}</p></div><a class="event-button" href="/legacy.html#dashboard">Open PageCrew</a></section>`;
     }
   }
 

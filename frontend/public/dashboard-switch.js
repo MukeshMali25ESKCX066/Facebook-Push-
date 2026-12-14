@@ -1,6 +1,25 @@
 (() => {
   const root = document.getElementById("root");
-  if (!root) return;
+  const app = document.querySelector(".app");
+  const observerTarget = root || app;
+  if (!observerTarget) return;
+  let observedSidebar;
+
+  const getHeader = () =>
+    root?.querySelector(".app .main > .topbar")
+    || app?.querySelector(".main > .topbar");
+
+  const updateMobileHeaderOffset = () => {
+    const currentApp = root?.querySelector(".app") || app;
+    const sidebar = currentApp?.querySelector(".sidebar");
+    if (!currentApp || !sidebar) return;
+    if (observedSidebar !== sidebar) {
+      observedSidebar = sidebar;
+      new ResizeObserver(updateMobileHeaderOffset).observe(sidebar);
+    }
+    const offset = window.innerWidth <= 680 ? sidebar.getBoundingClientRect().height : 0;
+    currentApp.style.setProperty("--pc-mobile-sidebar-height", `${Math.ceil(offset)}px`);
+  };
 
   const platformLabel = (label, current) => {
     const element = document.createElement("span");
@@ -13,9 +32,16 @@
   };
 
   const addSwitchLink = () => {
-    const header = root.querySelector(".app .main > .topbar");
-    const actions = header?.querySelector(".topbar-actions");
-    if (!header || !actions) return;
+    const header = getHeader();
+    if (!header) return;
+
+    let actions = header.querySelector(".topbar-actions");
+    if (!actions) {
+      actions = document.createElement("div");
+      actions.className = "topbar-actions";
+      Array.from(header.children).slice(1).forEach((child) => actions.appendChild(child));
+      header.appendChild(actions);
+    }
 
     let toggle = header.querySelector("[data-switch-dashboard]");
     if (!toggle) {
@@ -49,6 +75,11 @@
     if (toggle.parentElement !== center) center.appendChild(toggle);
   };
 
-  new MutationObserver(addSwitchLink).observe(root, { childList: true, subtree: true });
+  new MutationObserver(() => {
+    addSwitchLink();
+    updateMobileHeaderOffset();
+  }).observe(observerTarget, { childList: true, subtree: true });
+  window.addEventListener("resize", updateMobileHeaderOffset);
   addSwitchLink();
+  updateMobileHeaderOffset();
 })();

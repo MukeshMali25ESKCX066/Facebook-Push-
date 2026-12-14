@@ -482,12 +482,16 @@ body ::selection {
 }
 
 .app .dashboard-toggle {
+  display: inline-flex;
   position: static;
   height: 42px;
   flex: 0 1 auto;
+  align-items: center;
   gap: 6px;
   margin: 0 8px;
   padding: 5px 8px;
+  border: 1px solid var(--suite-border);
+  border-radius: 999px;
   border-color: var(--suite-border);
   background: #20242a;
   box-shadow: none;
@@ -504,8 +508,16 @@ body ::selection {
 }
 
 .app .dashboard-toggle-control {
+  appearance: none;
+  display: inline-flex;
   width: 34px;
   height: 20px;
+  flex: 0 0 34px;
+  align-items: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  cursor: pointer;
   background: #50545a;
 }
 
@@ -514,8 +526,11 @@ body ::selection {
 }
 
 .app .dashboard-toggle-thumb {
+  display: block;
   width: 16px;
   height: 16px;
+  flex: 0 0 16px;
+  border-radius: 50%;
 }
 
 .app .dashboard-toggle-control[aria-checked="true"] .dashboard-toggle-thumb {
@@ -1737,7 +1752,10 @@ body.scheduler-page .main {
   color: var(--suite-text) !important;
 }
 
-.dashboard-toggle-control,
+.dashboard-toggle-control {
+  background: #d3d4d6 !important;
+}
+
 .dashboard-toggle-control[aria-checked="true"] {
   background: var(--suite-gold) !important;
 }
@@ -2297,6 +2315,9 @@ body:has(.app) .pc-dialog-confirm {
 }
 
 .app .main > .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 25;
   display: grid;
   grid-template-areas: "title switch actions";
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -2380,22 +2401,55 @@ body:has(.app) .pc-dialog-confirm {
   }
 }
 
-@media (min-width: 681px) {
-  .app .main > .topbar {
-    position: sticky;
-    top: 0;
-    z-index: 25;
-  }
-}
-
 @media (max-width: 680px) {
   .app .main > .topbar {
-    position: static;
+    display: grid;
+    grid-template-areas:
+      "title actions"
+      "switch switch";
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 12px;
+    padding: 12px 16px;
+    top: var(--pc-mobile-sidebar-height, 0px);
+  }
+
+  .app .main > .topbar > div:first-child {
+    grid-area: title;
+  }
+
+  .app .main > .topbar > .topbar-center {
+    grid-area: switch;
+    width: 100%;
+    justify-self: center;
   }
 
   .app .main > .topbar > .topbar-actions {
+    grid-area: actions;
+    width: auto;
+    flex: 0 0 auto;
     justify-content: center;
     flex-wrap: wrap;
+  }
+
+  .app .main > .topbar .dashboard-toggle {
+    flex: 0 0 auto;
+    gap: 10px;
+    padding: 7px 12px;
+    white-space: nowrap;
+  }
+
+  .app .main > .topbar h1 {
+    font-size: 17px;
+    line-height: 1.25;
+  }
+
+  .app .main > .topbar p {
+    font-size: 11px;
+  }
+
+  .app .main > .topbar .ah-stage-badge {
+    display: none;
   }
 }
 
@@ -3100,4 +3154,8 @@ html[data-pagecrew-theme="dark"] .app .pc-notification-retry {
   border-color: #30343a;
   background: #20242a;
   color: #e3c77f;
+}
+
+html[data-pagecrew-theme="dark"] .app .dashboard-toggle-control:not([aria-checked="true"]) {
+  background: #50545a !important;
 }

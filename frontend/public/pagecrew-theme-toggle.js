@@ -1,6 +1,8 @@
 (() => {
   const root = document.getElementById("root");
-  if (!root) return;
+  const app = document.querySelector(".app");
+  const observerTarget = root || app;
+  if (!observerTarget) return;
 
   const storageKey = "pagecrew.theme";
   const svgNamespace = "http://www.w3.org/2000/svg";
@@ -35,7 +37,8 @@
   };
 
   const installToggle = () => {
-    const actions = root.querySelector(".app .main > .topbar .topbar-actions");
+    const actions = root?.querySelector(".app .main > .topbar .topbar-actions")
+      || app?.querySelector(".main > .topbar .topbar-actions");
     if (!actions) return;
 
     let button = actions.querySelector(".pc-theme-toggle");
@@ -65,6 +68,6 @@
     applyTheme(theme, button);
   };
 
-  new MutationObserver(installToggle).observe(root, { childList: true, subtree: true });
+  new MutationObserver(installToggle).observe(observerTarget, { childList: true, subtree: true });
   installToggle();
 })();
