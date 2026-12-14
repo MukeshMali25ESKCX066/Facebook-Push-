@@ -43,6 +43,40 @@ export function register(details) {
   return request("/register", { method: "POST", body: details });
 }
 
+export function getPaymentPlans() {
+  return request("/plans");
+}
+
+export function getPaymentStatus() {
+  return request("/payment/status");
+}
+
+export function submitDemoPlan() {
+  return request("/payment/demo-submit", { method: "POST" });
+}
+
+export async function submitPaymentProof(formData) {
+  let response;
+  try {
+    response = await fetch(`${AUTH_PATH}/payment/submit`, {
+      method: "POST",
+      credentials: "include",
+      body: formData
+    });
+  } catch {
+    throw new Error("Could not reach PageCrew. Check your connection and try again.");
+  }
+
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new AuthRequestError(
+      result.error || result.message || "PageCrew could not submit your payment proof.",
+      response.status
+    );
+  }
+  return result;
+}
+
 export function adminLogin(email, password) {
   return request("/admin/login", {
     method: "POST",

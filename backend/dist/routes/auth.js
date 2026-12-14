@@ -479,13 +479,14 @@ async function createUserRecord(name, email, password, profile) {
         role: "user",
         status: "pending",
         isApproved: false,
+        planId: "",
         paymentStatus: "not_submitted",
         createdAt: new Date().toISOString(),
         termsAcceptedAt: new Date().toISOString(),
         ...profile
     };
     if (pool) {
-        await pool.query("INSERT INTO users (id, name, email, password_hash, role, status, is_approved, phone, country, account_type, company_name, terms_accepted_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, now())", [newUser.id, newUser.name, newUser.email, newUser.passwordHash, newUser.role, newUser.status, newUser.isApproved, newUser.phone, newUser.country, newUser.accountType, newUser.company]);
+        await pool.query("INSERT INTO users (id, name, email, password_hash, role, status, is_approved, phone, country, account_type, company_name, plan_id, terms_accepted_at) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, now())", [newUser.id, newUser.name, newUser.email, newUser.passwordHash, newUser.role, newUser.status, newUser.isApproved, newUser.phone, newUser.country, newUser.accountType, newUser.company, newUser.planId || null]);
     }
     else {
         memoryUsers.set(normalizedEmail, newUser);
@@ -979,6 +980,20 @@ function requireSignedInUser(req, res, next) {
         next();
     }).catch(next);
 }
+function requirePaymentUser(req, res, next) {
+    void getAuthenticatedUser(req).then((user) => {
+        if (!user) {
+            res.status(401).json({ error: "Sign in to manage your PageCrew payment." });
+            return;
+        }
+        if (user.role !== "admin" && user.status === "rejected") {
+            res.status(403).json({ error: "Rejected accounts cannot submit payment." });
+            return;
+        }
+        res.locals.authUser = user;
+        next();
+    }).catch(next);
+}
 function requireSuperAdmin(req, res, next) {
     void getAuthenticatedUser(req).then((user) => {
         if (!user || user.role !== "admin") {
@@ -1108,7 +1123,7 @@ router.post("/admin/totp/disable", requireSuperAdmin, async (req, res) => {
 router.get("/plans", (_req, res) => {
     res.json(exports.paymentPlans);
 });
-router.get("/payment/status", requireSignedInUser, async (_req, res) => {
+router.get("/payment/status", requirePaymentUser, async (_req, res) => {
     const user = res.locals.authUser;
     const plan = exports.paymentPlans.find((item) => item.id === user.planId);
     res.json({
@@ -1122,11 +1137,11 @@ router.get("/payment/status", requireSignedInUser, async (_req, res) => {
         qrConfigured: Boolean(await readPaymentQrPath())
     });
 });
-router.get("/payment/qr", requireSignedInUser, async (_req, res) => {
+router.get("/payment/qr", requirePaymentUser, async (_req, res) => {
     const qrPath = await readPaymentQrPath();
     sendPrivateImage(res, qrPath, "Payment QR code has not been configured yet.");
 });
-router.post("/payment/plan", requireSignedInUser, async (req, res) => {
+router.post("/payment/plan", requirePaymentUser, async (req, res) => {
     const user = res.locals.authUser;
     if (user.role === "admin" || user.status === "approved" || user.isApproved) {
         res.status(403).json({ error: "An active account cannot change its signup plan here." });
@@ -1155,7 +1170,7 @@ router.post("/payment/plan", requireSignedInUser, async (req, res) => {
         await (0, promises_1.unlink)(user.paymentProofPath).catch((error) => console.error("Could not remove replaced payment proof:", error));
     res.json({ ok: true, user: sanitizeUser(updated), plan });
 });
-router.post("/payment/demo-submit", requireSignedInUser, async (_req, res) => {
+router.post("/payment/demo-submit", requirePaymentUser, async (_req, res) => {
     const user = res.locals.authUser;
     if (user.role === "admin" || user.status === "approved" || user.isApproved) {
         res.status(403).json({ error: "An active account cannot submit a signup plan here." });
@@ -1180,7 +1195,7 @@ router.post("/payment/demo-submit", requireSignedInUser, async (_req, res) => {
     });
     res.json({ ok: true, user: sanitizeUser(updated) });
 });
-router.post("/payment/submit", requireSignedInUser, handlePaymentUpload("screenshot"), async (req, res) => {
+router.post("/payment/submit", requirePaymentUser, handlePaymentUpload("screenshot"), async (req, res) => {
     const user = res.locals.authUser;
     if (user.role === "admin" || user.status === "approved" || user.isApproved) {
         if (req.file)
@@ -1377,6 +1392,7 @@ router.post("/register", asyncRoute(async (req, res) => {
         ? req.body.company.trim()
         : typeof req.body.companyName === "string" ? req.body.companyName.trim() : "";
     const termsAccepted = req.body.termsAccepted === true;
+    const planId = typeof req.body.planId === "string" ? req.body.planId.trim() : "";
     if (!name || !email || !password || !country || !accountType) {
         res.status(400).json({ error: "Full name, email, password, country and account type are required." });
         return;
@@ -1393,6 +1409,10 @@ router.post("/register", asyncRoute(async (req, res) => {
         res.status(400).json({ error: "Choose a valid account type." });
         return;
     }
+    if (planId && !exports.paymentPlans.some((plan) => plan.id === planId)) {
+        res.status(400).json({ error: "Choose a valid PageCrew plan." });
+        return;
+    }
     if (!termsAccepted) {
         res.status(400).json({ error: "You must accept the Terms of Service and Privacy Policy." });
         return;
@@ -1404,7 +1424,7 @@ router.post("/register", asyncRoute(async (req, res) => {
     }
     let user;
     try {
-        user = await createUserRecord(name, email, password, { phone, country, accountType, company });
+        user = await createUserRecord(name, email, password, { phone, country, accountType, company, planId });
     }
     catch (error) {
         if (typeof error === "object" && error !== null && "code" in error && error.code === "23505") {

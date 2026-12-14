@@ -48,8 +48,16 @@ test("registrations need admin approval before login and workspace access", asyn
         country: "US",
         accountType: "creator",
         company: "",
-        termsAccepted: true
+        termsAccepted: true,
+        planId: "growth"
     };
+    const invalidPlanRegistration = await fetch(`${baseUrl}/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ...user, email: `invalid-${user.email}`, planId: "unknown-plan" })
+    });
+    assert.equal(invalidPlanRegistration.status, 400);
+
     const registration = await fetch(`${baseUrl}/register`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -59,7 +67,7 @@ test("registrations need admin approval before login and workspace access", asyn
     const registrationBody = await registration.json();
     assert.equal(registrationBody.user.status, "pending");
     assert.equal(registrationBody.user.isApproved, false);
-    assert.equal(registrationBody.user.planId, "");
+    assert.equal(registrationBody.user.planId, "growth");
     const userCookies = getCookies(registration);
 
     const pendingAccess = await fetch(`${baseUrl}/active`, {
@@ -72,7 +80,37 @@ test("registrations need admin approval before login and workspace access", asyn
     const pendingPayment = await fetch(`${baseUrl}/payment/status`, {
         headers: { cookie: userCookies }
     });
-    assert.equal(pendingPayment.status, 401);
+    assert.equal(pendingPayment.status, 200);
+    const pendingPaymentBody = await pendingPayment.json();
+    assert.equal(pendingPaymentBody.planId, "growth");
+    assert.equal(pendingPaymentBody.plan.name, "Growth");
+    assert.equal(pendingPaymentBody.plan.price, 2999);
+    assert.equal(typeof pendingPaymentBody.qrConfigured, "boolean");
+
+    const unplannedRegistration = await fetch(`${baseUrl}/register`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+            ...user,
+            email: `unplanned-${Date.now()}@example.test`,
+            planId: ""
+        })
+    });
+    assert.equal(unplannedRegistration.status, 201);
+    const unplannedBody = await unplannedRegistration.json();
+    assert.equal(unplannedBody.user.status, "pending");
+    assert.equal(unplannedBody.user.planId, "");
+    const unplannedLogin = await fetch(`${baseUrl}/login`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: unplannedBody.user.email, password: user.password })
+    });
+    assert.equal(unplannedLogin.status, 403);
+
+    const pendingQr = await fetch(`${baseUrl}/payment/qr`, {
+        headers: { cookie: userCookies }
+    });
+    assert.ok([200, 404].includes(pendingQr.status));
 
     const pendingSso = await fetch(`${baseUrl}/pushpilot-sso`, {
         method: "POST",

@@ -4,6 +4,7 @@ import { ArrowRight, Clock3 } from "lucide-react";
 import { useAuth } from "../auth-context";
 import { logout } from "../services/authService";
 import BrandLogo from "../components/BrandLogo";
+import SignupPaymentSection from "../components/SignupPaymentSection";
 import "../Auth.css";
 
 export default function ApprovalPending() {
@@ -31,6 +32,9 @@ export default function ApprovalPending() {
   }
 
   const rejected = user.status === "rejected";
+  const hasSelectedPlan = Boolean(user.planId);
+  const paymentSubmitted = user.paymentStatus === "pending" || user.paymentStatus === "not_required";
+
   const handleLogout = async () => {
     setLogoutError("");
     try {
@@ -55,9 +59,14 @@ export default function ApprovalPending() {
           <p>
             {rejected
               ? "Please contact the super admin about your registration."
-              : "Your account is waiting for super admin approval. You can sign in after it is approved."}
+              : paymentSubmitted && hasSelectedPlan
+                ? user.paymentStatus === "not_required"
+                  ? "Your Demo request has been submitted. The Super Admin will review your registration."
+                  : "Your payment proof is attached to your registration and is waiting for Super Admin review."
+                : "Your account is waiting for super admin approval. You can sign in after it is approved."}
           </p>
         </div>
+        {!rejected && paymentSubmitted && hasSelectedPlan && <SignupPaymentSection />}
         {!rejected && <Clock3 size={30} aria-hidden="true" />}
         {logoutError && <p className="auth-error" role="alert">{logoutError}</p>}
         {!rejected && (

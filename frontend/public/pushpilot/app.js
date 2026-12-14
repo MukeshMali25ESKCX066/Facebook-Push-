@@ -127,7 +127,7 @@ $('#switch-dashboard').onclick = (event) => {
     window.parent.postMessage({ type: 'pushpilot:switch-dashboard', dashboard: 'pagecrew' }, pageCrewOrigin());
     return;
   }
-  window.location.replace(`${pageCrewOrigin()}/legacy.html#dashboard`);
+  window.location.replace(pageCrewOrigin());
 };
 $('#sidebar-scrim').onclick = closeSidebar;
 $('#side-nav').addEventListener('click', (ev) => {
