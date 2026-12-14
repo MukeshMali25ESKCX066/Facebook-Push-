@@ -1,8 +1,35 @@
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view'), nav = $('#nav');
+const themeToggle = $('#theme-toggle');
 const S = { token: localStorage.getItem('pd_token'), email: localStorage.getItem('pd_email'), base: location.origin };
 const API_BASE = '/pushpilot/api';
 let timer = null;
+const themeStorageKey = 'pagecrew.theme';
+
+function applyPageCrewTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.dataset.pagecrewTheme = isDark ? 'dark' : 'light';
+  themeToggle.setAttribute('aria-pressed', String(isDark));
+  themeToggle.setAttribute('aria-label', `Switch to ${isDark ? 'light' : 'dark'} theme`);
+  themeToggle.title = `Switch to ${isDark ? 'light' : 'dark'} theme`;
+}
+
+applyPageCrewTheme(document.documentElement.dataset.pagecrewTheme);
+themeToggle.addEventListener('click', () => {
+  const theme = document.documentElement.dataset.pagecrewTheme === 'dark' ? 'light' : 'dark';
+  applyPageCrewTheme(theme);
+  try {
+    localStorage.setItem(themeStorageKey, theme);
+    delete themeToggle.dataset.persistenceError;
+  } catch (error) {
+    themeToggle.dataset.persistenceError = 'true';
+    console.error('PageCrew theme preference could not be saved.', error);
+  }
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === themeStorageKey) applyPageCrewTheme(event.newValue);
+});
 
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = (d) => d ? new Date(d.replace(' ', 'T') + 'Z').toLocaleString() : '';

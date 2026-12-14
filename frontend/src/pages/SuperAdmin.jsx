@@ -18,7 +18,7 @@ export default function SuperAdmin() {
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (user?.role === "admin") window.location.replace("/legacy#dashboard");
+    if (user?.role === "admin") window.location.replace("/legacy.html#dashboard");
   }, [user]);
 
   if (loading) {
@@ -37,7 +37,7 @@ export default function SuperAdmin() {
       if (result.requiresTotp) {
         setChallengeToken(result.challengeToken);
       } else {
-        window.location.assign("/legacy#dashboard");
+        window.location.assign("/legacy.html#dashboard");
       }
     } catch (requestError) {
       setError(requestError.message);
@@ -52,7 +52,7 @@ export default function SuperAdmin() {
     setSubmitting(true);
     try {
       await verifyAdminLogin(challengeToken, code.trim());
-      window.location.assign("/legacy#dashboard");
+      window.location.assign("/legacy.html#dashboard");
     } catch (requestError) {
       setError(requestError.message);
     } finally {

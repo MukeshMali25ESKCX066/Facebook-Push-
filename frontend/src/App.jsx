@@ -9,7 +9,7 @@ import AuthProvider from "./AuthProvider";
 import "./index.css";
 
 function LegacyRedirect({ hash = "" }) {
-  const destination = `/legacy${hash}`;
+  const destination = `/legacy.html${hash}`;
 
   useEffect(() => {
     window.location.replace(destination);
@@ -18,7 +18,7 @@ function LegacyRedirect({ hash = "" }) {
   return null;
 }
 
-function HomeRedirect() {
+function SuiteHomeRedirect() {
   useEffect(() => {
     window.location.replace("/pagecrew-suite-home/index.html");
   }, []);
@@ -31,10 +31,11 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<HomeRedirect />} />
+          <Route path="/" element={<SuiteHomeRedirect />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
-          <Route path="/suuperadmin" element={<SuperAdmin />} />
+          <Route path="/superadmin" element={<SuperAdmin />} />
+          <Route path="/suuperadmin" element={<Navigate to="/superadmin" replace />} />
           <Route path="/approval-pending" element={<ApprovalPending />} />
           <Route element={<ProtectedRoute />}>
             <Route path="/dashboard" element={<LegacyRedirect hash="#dashboard" />} />

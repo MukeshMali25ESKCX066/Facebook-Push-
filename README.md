@@ -17,9 +17,9 @@ PageCrew is organized as a frontend/backend project:
 
 New registrations are pending until the super admin approves them from **User approvals**. No plan selection or payment is required. Pending users cannot sign in to the workspace or access its APIs; after approval, they can log in normally.
 
-After an approved user signs in through the new login page, PageCrew opens the existing workspace at `/legacy#dashboard`. Super admins sign in through the themed `/suuperadmin` page and are sent to the existing super-admin dashboard. Pending users cannot open either workspace. The dashboard chooser remains available as a separate entry point. Selecting Push Pilot signs the user into its dashboard using a one-time, short-lived, signed handoff; Push Pilot keeps its own account data and does not ask for a second password. Both dashboards have a labeled **PageCrew / Push Pilot** toggle in the top header that switches directly to the other dashboard without logging out. Super Admin logout returns to the homepage; other dashboard logouts return to the login page.
+After an approved user signs in through the new login page, PageCrew opens the existing PageCrew workspace directly. Super admins sign in through the themed `/suuperadmin` page and are sent to the existing super-admin dashboard. Pending users cannot open either workspace. The dashboard chooser remains available as a separate entry point. Selecting Push Pilot signs the user into its dashboard using a one-time, short-lived, signed handoff; Push Pilot keeps its own account data and does not ask for a second password. Both dashboards have a labeled **PageCrew / Push Pilot** toggle in the top header that switches directly to the other dashboard without logging out. Super Admin logout returns to the homepage; other dashboard logouts return to the login page.
 
-The authenticated `/dashboard` route opens the existing workspace at `/legacy#dashboard`. The old marketing homepage at `/legacy` has been removed; old home-section links now open the Page Crew & Push Desk landing page.
+The authenticated `/dashboard` route also opens the existing workspace at `/legacy#dashboard`, so direct dashboard links and post-login navigation use the same PageCrew interface. The old marketing homepage at `/legacy` has been removed; old home-section links now open the Page Crew & Push Desk landing page.
 
 ## Push notifications dashboard
 
@@ -33,7 +33,7 @@ The free Render plan may sleep, so scheduled campaigns may be delayed while it i
 2. In `frontend/`, run `npm ci` and `npm run build`.
 3. In `backend/`, run `npm ci` if needed, then `npm start`.
 4. In a separate terminal at the project root, run `python serve-pagecrew.py`.
-5. Open <http://127.0.0.1:5173> for the Page Crew & Push Desk landing page. Sign in at `/login`; after sign-in, PageCrew opens `/legacy#dashboard`. The redesigned super-admin sign-in and local account approval screen is at `/suuperadmin`; old login/register links in the legacy app redirect to the new auth pages. Push Pilot is available through the existing dashboard switch and uses the same backend process.
+5. Open <http://127.0.0.1:5173> for the Page Crew & Push Desk landing page. Sign in at `/login`; after sign-in, PageCrew opens the existing workspace at `/legacy#dashboard`. The redesigned super-admin sign-in and local account approval screen is at `/suuperadmin`; old login/register links in the legacy app redirect to the new auth pages. Push Pilot is available through the existing dashboard switch and uses the same backend process.
 
 When local account storage is used without PostgreSQL, registrations are encrypted in `backend/pagecrew-data/local-users.enc` (or the configured `PAGECREW_DATA_DIR`) and require a stable `ENCRYPTION_KEY`. Existing accounts from production or an older local auth store are only available if their database or original encryption key is configured; they cannot be recovered from a different key.
 

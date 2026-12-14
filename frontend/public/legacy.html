@@ -20,34 +20,17 @@
 				faq: "/#faq",
 				contact: "/#start"
 			};
-			const legacyDashboardRoutes = new Set(["dashboard", "pages", "composer", "manage-posts"]);
-			const waitForLegacyDashboard = () => {
-				const html = document.documentElement;
-				html.dataset.legacyDashboardLoading = "true";
-				let timeoutId;
-				const revealDashboard = () => {
-					if (!document.querySelector("#root .app")) return;
-					delete html.dataset.legacyDashboardLoading;
-					observer.disconnect();
-					window.clearTimeout(timeoutId);
-				};
-				const observer = new MutationObserver(revealDashboard);
-				observer.observe(html, { childList: true, subtree: true });
-				timeoutId = window.setTimeout(() => {
-					if (html.dataset.legacyDashboardLoading !== "true") return;
-					observer.disconnect();
-					window.location.replace("/login");
-				}, 10000);
-				revealDashboard();
-			};
-			const redirectLegacyRoute = () => {
+			try {
+				document.documentElement.dataset.pagecrewTheme =
+					window.localStorage.getItem("pagecrew.theme") === "dark" ? "dark" : "light";
+			} catch (error) {
+				document.documentElement.dataset.pagecrewTheme = "light";
+				console.error("PageCrew theme preference could not be read.", error);
+			}
+			const redirectLegacyHome = () => {
 				const route = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
-				if (Object.prototype.hasOwnProperty.call(legacyHomeRoutes, route)) {
-					window.location.replace(legacyHomeRoutes[route]);
-					return true;
-				}
-				if (legacyDashboardRoutes.has(route)) return false;
-				window.location.replace("/");
+				if (!Object.prototype.hasOwnProperty.call(legacyHomeRoutes, route)) return false;
+				window.location.replace(legacyHomeRoutes[route]);
 				return true;
 			};
 			const legacyRoute = window.location.hash.toLowerCase().replace(/^#\/?/, "").split(/[/?]/)[0];
@@ -55,9 +38,8 @@
 				window.location.replace("/login");
 			} else if (legacyRoute === "signup" || legacyRoute === "register") {
 				window.location.replace("/signup");
-			} else if (!redirectLegacyRoute()) {
-				if (legacyDashboardRoutes.has(legacyRoute)) waitForLegacyDashboard();
-				window.addEventListener("hashchange", redirectLegacyRoute);
+			} else if (!redirectLegacyHome()) {
+				window.addEventListener("hashchange", redirectLegacyHome);
 				const legacyApp = document.createElement("script");
 				legacyApp.type = "module";
 				legacyApp.crossOrigin = "anonymous";
@@ -71,15 +53,14 @@
 		<link rel="stylesheet" href="/pagecrew-dashboard-theme.css">
 		<link rel="stylesheet" href="/pagecrew-dashboard-controls.css">
 	  <link rel="stylesheet" href="/pagecrew-suite-theme.css">
-		<link rel="stylesheet" href="/legacy-dashboard-theme.css">
 </head>
 	<body>
 		<div id="root"></div>
-		<div class="legacy-dashboard-loading" role="status" aria-live="polite">Opening PageCrew dashboard…</div>
 
 		<script src="/dashboard-switch.js"></script>
 		<script src="/pagecrew-dashboard-controls.js"></script>
-		<script src="/event-campaign-nav.js"></script>
 		<script src="/pagecrew-theme-toggle.js"></script>
+		<script src="/pagecrew-dashboard-panels.js"></script>
+		<script src="/event-campaign-nav.js"></script>
 	</body>
 </html>

@@ -1,40 +1,70 @@
 (() => {
-  const appRoot = document.getElementById("root");
-  if (!appRoot) return;
+  const root = document.getElementById("root");
+  if (!root) return;
 
-  const storageKey = "pagecrew-dashboard-theme";
-  const html = document.documentElement;
-  let theme = localStorage.getItem(storageKey) === "light" ? "light" : "dark";
+  const storageKey = "pagecrew.theme";
+  const svgNamespace = "http://www.w3.org/2000/svg";
 
-  const applyTheme = () => {
-    html.dataset.pagecrewTheme = theme;
-    localStorage.setItem(storageKey, theme);
+  const readTheme = () => {
+    try {
+      return window.localStorage.getItem(storageKey) === "dark" ? "dark" : "light";
+    } catch (error) {
+      console.error("PageCrew theme preference could not be read.", error);
+      return "light";
+    }
+  };
 
-    const button = appRoot.querySelector("[data-pagecrew-theme-toggle]");
-    if (!button) return;
-    button.textContent = theme === "dark" ? "Light mode" : "Dark mode";
-    button.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} theme`);
-    button.setAttribute("aria-pressed", String(theme === "light"));
+  const createMoonIcon = () => {
+    const icon = document.createElementNS(svgNamespace, "svg");
+    icon.setAttribute("viewBox", "0 0 24 24");
+    icon.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(svgNamespace, "path");
+    path.setAttribute("d", "M20.2 15.1A8.5 8.5 0 0 1 8.9 3.8 8.5 8.5 0 1 0 20.2 15.1Z");
+    icon.append(path);
+    return icon;
+  };
+
+  const applyTheme = (theme, button) => {
+    document.documentElement.dataset.pagecrewTheme = theme;
+    button.setAttribute("aria-pressed", String(theme === "dark"));
+    button.setAttribute(
+      "aria-label",
+      theme === "dark" ? "Switch to light theme" : "Switch to dark theme"
+    );
+    button.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
   };
 
   const installToggle = () => {
-    const actions = appRoot.querySelector(".app .main > .topbar .topbar-actions");
-    if (!actions || actions.querySelector("[data-pagecrew-theme-toggle]")) return;
+    const actions = root.querySelector(".app .main > .topbar .topbar-actions");
+    if (!actions) return;
 
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "pc-dashboard-theme-toggle";
-    button.dataset.pagecrewThemeToggle = "true";
-    button.addEventListener("click", () => {
-      theme = theme === "dark" ? "light" : "dark";
-      applyTheme();
-    });
+    let button = actions.querySelector(".pc-theme-toggle");
+    if (!button) {
+      button = document.createElement("button");
+      button.className = "pc-theme-toggle";
+      button.type = "button";
+      button.append(createMoonIcon());
+      button.addEventListener("click", () => {
+        const theme = document.documentElement.dataset.pagecrewTheme === "dark" ? "light" : "dark";
+        applyTheme(theme, button);
+        try {
+          window.localStorage.setItem(storageKey, theme);
+          delete button.dataset.persistenceError;
+        } catch (error) {
+          button.dataset.persistenceError = "true";
+          console.error("PageCrew theme preference could not be saved.", error);
+        }
+      });
 
-    actions.appendChild(button);
-    applyTheme();
+      const notification = actions.querySelector(".pc-notification-wrap");
+      const connect = actions.querySelector(".connect");
+      actions.insertBefore(button, notification || connect || null);
+    }
+
+    const theme = document.documentElement.dataset.pagecrewTheme || readTheme();
+    applyTheme(theme, button);
   };
 
-  applyTheme();
-  new MutationObserver(installToggle).observe(appRoot, { childList: true, subtree: true });
+  new MutationObserver(installToggle).observe(root, { childList: true, subtree: true });
   installToggle();
 })();

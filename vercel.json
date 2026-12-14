@@ -6,7 +6,6 @@
     { "source": "/push-notification", "destination": "/push-notification.html" },
     { "source": "/push-notification/", "destination": "/push-notification.html" },
     { "source": "/legacy", "destination": "/legacy.html" },
-    { "source": "/legacy/", "destination": "/legacy.html" },
     { "source": "/event-campaigns", "destination": "/event-campaigns.html" },
     { "source": "/analytics", "destination": "/analytics.html" },
     { "source": "/scheduler", "destination": "/scheduler.html" },

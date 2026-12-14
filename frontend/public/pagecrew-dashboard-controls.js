@@ -94,6 +94,182 @@
     button.setAttribute("aria-expanded", "false");
   };
 
+  const notificationDate = (post) => {
+    const value = post.publishedAt || post.updatedAt || post.scheduledAt || post.createdAt;
+    if (typeof value !== "string" || !value) return "Date unavailable";
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return "Date unavailable";
+    return new Intl.DateTimeFormat(undefined, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit"
+    }).format(date);
+  };
+
+  const postErrorDetails = (post) => {
+    const details = [];
+    if (post.pageErrors && typeof post.pageErrors === "object" && !Array.isArray(post.pageErrors)) {
+      for (const [pageId, error] of Object.entries(post.pageErrors)) {
+        const message =
+          typeof error === "string"
+            ? error
+            : error && typeof error.message === "string"
+              ? error.message
+              : "";
+        if (message) details.push(`Page ${pageId}: ${message}`);
+      }
+    }
+
+    for (const key of ["error", "errorMessage", "failureReason"]) {
+      if (typeof post[key] === "string" && post[key].trim()) details.push(post[key].trim());
+    }
+    return [...new Set(details)];
+  };
+
+  const renderNotificationError = (panel, button, badge, error, retry) => {
+    badge.textContent = "!";
+    badge.hidden = false;
+    button.setAttribute("aria-label", "Notifications could not be loaded");
+    const message = makeElement(
+      "p",
+      "pc-notification-load-error",
+      `Could not load post notifications: ${error.message}`
+    );
+    const retryButton = makeElement("button", "pc-notification-retry", "Try again");
+    retryButton.type = "button";
+    retryButton.addEventListener("click", retry);
+    panel.replaceChildren(message, retryButton);
+  };
+
+  const renderNotifications = (panel, button, badge, posts) => {
+    const notifications = posts
+      .filter((post) => ["published", "failed", "partial"].includes(post.status))
+      .sort((left, right) => {
+        const leftDate = new Date(
+          left.publishedAt || left.updatedAt || left.scheduledAt || left.createdAt || 0
+        ).getTime();
+        const rightDate = new Date(
+          right.publishedAt || right.updatedAt || right.scheduledAt || right.createdAt || 0
+        ).getTime();
+        return rightDate - leftDate;
+      });
+
+    badge.textContent = notifications.length > 99 ? "99+" : String(notifications.length);
+    badge.hidden = notifications.length === 0;
+    button.setAttribute(
+      "aria-label",
+      notifications.length
+        ? `Notifications (${notifications.length})`
+        : "Notifications"
+    );
+
+    const heading = makeElement("div", "pc-notification-heading");
+    heading.append(
+      makeElement("strong", "", "Post activity"),
+      makeElement(
+        "span",
+        "",
+        `${notifications.length} ${notifications.length === 1 ? "update" : "updates"}`
+      )
+    );
+    panel.replaceChildren(heading);
+
+    if (!notifications.length) {
+      panel.append(makeElement("p", "pc-notification-empty", "No published or failed posts yet."));
+      return;
+    }
+
+    const list = makeElement("ol", "pc-notification-list");
+    for (const post of notifications) {
+      const failed = post.status === "failed" || post.status === "partial";
+      const status =
+        post.status === "partial"
+          ? "Partially published"
+          : failed
+            ? "Post failed"
+            : "Post published";
+      const item = makeElement(
+        "li",
+        `pc-notification-item ${failed ? "is-failed" : "is-published"}`
+      );
+      const icon = makeElement("span", "pc-notification-icon", failed ? "!" : "✓");
+      icon.setAttribute("aria-hidden", "true");
+      const content = makeElement("div", "pc-notification-content");
+      const title = makeElement("strong", "pc-notification-title", status);
+      const excerpt =
+        typeof post.content === "string" && post.content.trim()
+          ? post.content.trim()
+          : post.media
+            ? "Media post"
+            : "Post content unavailable";
+      const description = makeElement(
+        "p",
+        "pc-notification-description",
+        excerpt.length > 120 ? `${excerpt.slice(0, 117)}…` : excerpt
+      );
+      const pageCount = Array.isArray(post.pageIds) ? post.pageIds.length : 0;
+      const pages = makeElement(
+        "span",
+        "pc-notification-pages",
+        pageCount ? `${pageCount} ${pageCount === 1 ? "Page" : "Pages"}` : "Page unavailable"
+      );
+      const date = makeElement("time", "pc-notification-date", notificationDate(post));
+      const errors = postErrorDetails(post);
+
+      content.append(title, description, pages, date);
+      if (errors.length) {
+        const errorList = makeElement("ul", "pc-notification-errors");
+        for (const detail of errors) errorList.append(makeElement("li", "", detail));
+        content.append(errorList);
+      } else if (failed) {
+        content.append(
+          makeElement("p", "pc-notification-errors", "No additional error details were provided.")
+        );
+      }
+
+      const link = makeElement("a", "pc-notification-link", "View posts");
+      link.href = "#manage-posts";
+      content.append(link);
+      item.append(icon, content);
+      list.append(item);
+    }
+    panel.append(list);
+  };
+
+  const loadNotifications = async (panel, button, badge) => {
+    const requestId = String(Number(panel.dataset.requestId || 0) + 1);
+    panel.dataset.requestId = requestId;
+
+    try {
+      const response = await window.fetch("/api/posts", {
+        cache: "no-store",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" }
+      });
+      if (!response.ok) {
+        throw new Error(`The server returned HTTP ${response.status}.`);
+      }
+      const posts = await response.json();
+      if (!Array.isArray(posts)) {
+        throw new Error("The posts response was not a list.");
+      }
+      if (panel.dataset.requestId !== requestId || !panel.isConnected) return;
+      renderNotifications(panel, button, badge, posts);
+    } catch (error) {
+      if (panel.dataset.requestId !== requestId || !panel.isConnected) return;
+      console.error("Could not load PageCrew post notifications.", error);
+      renderNotificationError(
+        panel,
+        button,
+        badge,
+        error instanceof Error ? error : new Error("An unexpected error occurred."),
+        () => void loadNotifications(panel, button, badge)
+      );
+    }
+  };
+
   const installControls = () => {
     const actions = root.querySelector(".app .main > .topbar .topbar-actions");
     if (!actions) return;
@@ -182,18 +358,47 @@
       notificationButton.setAttribute("aria-expanded", "false");
       notificationButton.setAttribute("aria-haspopup", "true");
       notificationButton.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>';
+      const notificationBadge = makeElement("span", "pc-notification-count");
+      notificationBadge.hidden = true;
+      notificationButton.append(notificationBadge);
       const notificationPanel = makePopover("pc-notification-panel", "Notifications");
-      notificationPanel.textContent = "You’re all caught up.";
+      notificationPanel.setAttribute("role", "region");
+      notificationPanel.setAttribute("aria-live", "polite");
       notificationWrap.append(notificationButton, notificationPanel);
+      const positionNotificationPanel = () => {
+        if (window.innerWidth > 680) {
+          notificationPanel.style.removeProperty("--pc-notification-top");
+          return;
+        }
+        const buttonBottom = notificationButton.getBoundingClientRect().bottom;
+        const top = Math.max(12, Math.min(buttonBottom + 8, window.innerHeight - 160));
+        notificationPanel.style.setProperty("--pc-notification-top", `${top}px`);
+      };
+      window.addEventListener("resize", positionNotificationPanel);
       notificationButton.addEventListener("click", () => {
         const opening = notificationPanel.hidden;
         notificationPanel.hidden = !opening;
         notificationButton.setAttribute("aria-expanded", String(opening));
         if (opening) {
+          positionNotificationPanel();
           menu.hidden = true;
           profileButton.setAttribute("aria-expanded", "false");
+          void loadNotifications(notificationPanel, notificationButton, notificationBadge);
         }
       });
+      notificationPanel.addEventListener("click", (event) => {
+        if (event.target.closest("a")) closePopover(notificationPanel, notificationButton);
+      });
+      void loadNotifications(notificationPanel, notificationButton, notificationBadge);
+      notificationWrap.notificationRefreshTimer = window.setInterval(() => {
+        if (!notificationPanel.isConnected) {
+          window.clearInterval(notificationWrap.notificationRefreshTimer);
+          return;
+        }
+        if (document.visibilityState === "visible") {
+          void loadNotifications(notificationPanel, notificationButton, notificationBadge);
+        }
+      }, 30_000);
       if (connect) {
         actions.insertBefore(notificationWrap, connect);
       } else {
